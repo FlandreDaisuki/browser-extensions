@@ -1,4 +1,4 @@
-import { $$, $getResourceText, $style } from '../common.js';
+import { $getResourceText, $style } from '../common.js';
 
 /* cSpell:ignoreRegExp \.[\w\d]{8}\b */
 /* cSpell:ignore posinset */
@@ -29,6 +29,8 @@ winkblue.on('html._8ykn', (htmlEl) => {
 
   htmlEl.classList.remove('_8ykn');
 });
+
+const FEED_ROOT_SELECTOR = '[role="feed"] > div, [role="article"], [aria-posinset]';
 
 /* Feature 1: 刪掉贊助 */
 
@@ -106,36 +108,39 @@ const sponsorWords = {
   'vi':      ['Được tài trợ'],
   'zh-Hans': ['赞助内容'],
   'zh-Hant': ['贊助']
-}[document.documentElement.lang];
+}[document.documentElement.lang] ?? ['Sponsored', '贊助', '赞助内容'];
 /* eslint-enable */
 /* cSpell:enable */
 
-const FEED_ROOT_SELECTOR = '[role="feed"] > div, [role="article"], [aria-posinset]';
+const normalizeLabel = (text) => text.replace(/[\s\u034f\u200b-\u200f\u2060\ufeff]/gu, '');
+const isSponsorLabel = (text) => sponsorWords.some((word) => normalizeLabel(word) === normalizeLabel(text));
 
-/* Feature 2: 刪掉未追蹤粉專與未加入社團的推薦貼文 */
-
-winkblue.on('[aria-posinset] h4 [role="button"]', (recommendationActionEl) => {
-  const feedRootEl = recommendationActionEl.closest(FEED_ROOT_SELECTOR);
-  if (!feedRootEl) { return; }
-
-  /* eslint-disable-next-line no-console */
-  console.count('🖕📘 NO_RECOMMENDATIONS');
-  feedRootEl.hidden = true;
-});
+const getSvgLabel = (useEl) => {
+  const pending = [useEl];
+  const visited = new Set();
+  const texts = [];
+  while (pending.length) {
+    const currentEl = pending.pop();
+    if (visited.has(currentEl)) { continue; }
+    visited.add(currentEl);
+    const href = currentEl.getAttribute('href') ?? currentEl.getAttribute('xlink:href');
+    if (!href?.startsWith('#')) { continue; }
+    const targetEl = document.getElementById(href.slice(1));
+    if (!targetEl) { continue; }
+    texts.push(targetEl.textContent);
+    pending.push(...targetEl.querySelectorAll('use'));
+  }
+  return texts;
+};
 
 winkblue.on('svg use', (svgUseEl) => {
-  const sponsorSvgTextEls = $$('svg text').filter((textEl) => sponsorWords.includes(textEl.textContent));
+  const feedRootEl = svgUseEl.closest(FEED_ROOT_SELECTOR);
+  if (!feedRootEl || feedRootEl.hidden) { return; }
+  if (!getSvgLabel(svgUseEl).some(isSponsorLabel)) { return; }
 
-  for (const sponsorSvgTextEl of sponsorSvgTextEls) {
-    if (svgUseEl.attributes['xlink:href'].value !== `#${sponsorSvgTextEl.id}`) { continue; }
-
-    const feedRootEl = svgUseEl.closest(FEED_ROOT_SELECTOR);
-    if (!feedRootEl) { continue; }
-
-    /* eslint-disable-next-line no-console */
-    console.count('🖕📘 NO_SPONSORS');
-    feedRootEl.hidden = true;
-  }
+  /* eslint-disable-next-line no-console */
+  console.count('🖕📘 NO_SPONSORS');
+  feedRootEl.hidden = true;
 });
 
 winkblue.on('span[id^="jsc_c"], [aria-posinset] [attributionsrc] span[aria-labelledby] > span', (sponsorEl) => {
@@ -148,5 +153,45 @@ winkblue.on('span[id^="jsc_c"], [aria-posinset] [attributionsrc] span[aria-label
 
   /* eslint-disable-next-line no-console */
   console.count('🖕📘 NO_SPONSORS');
+  feedRootEl.hidden = true;
+});
+
+winkblue.on('[aria-labelledby], [aria-label]', (labelEl) => {
+  const feedRootEl = labelEl.closest(FEED_ROOT_SELECTOR);
+  if (!feedRootEl || feedRootEl.hidden) { return; }
+
+  const labelIds = labelEl.getAttribute('aria-labelledby')?.trim().split(/\s+/u) ?? [];
+  const labels = [
+    labelEl.getAttribute('aria-label') ?? '',
+    labelIds.map((id) => document.getElementById(id)?.textContent ?? '').join(' '),
+  ];
+  if (!labels.some(isSponsorLabel)) { return; }
+
+  /* eslint-disable-next-line no-console */
+  console.count('🖕📘 NO_SPONSORS');
+  feedRootEl.hidden = true;
+});
+
+/* Feature 2: 刪掉未追蹤粉專與未加入社團的推薦貼文 */
+
+winkblue.on('[aria-posinset] h4 [role="button"]', (recommendationActionEl) => {
+  const feedRootEl = recommendationActionEl.closest(FEED_ROOT_SELECTOR);
+  if (!feedRootEl) { return; }
+
+  /* eslint-disable-next-line no-console */
+  console.count('🖕📘 NO_RECOMMENDATIONS');
+  feedRootEl.hidden = true;
+});
+
+const recommendationActions = new Set(['追蹤', '关注', '關注', '加入', 'Follow', 'Join']);
+
+winkblue.on('h3 [role="button"]', (recommendationActionEl) => {
+  if (!recommendationActions.has(recommendationActionEl.textContent.trim())) { return; }
+
+  const feedRootEl = recommendationActionEl.closest(FEED_ROOT_SELECTOR);
+  if (!feedRootEl || feedRootEl.hidden) { return; }
+
+  /* eslint-disable-next-line no-console */
+  console.count('🖕📘 NO_RECOMMENDATIONS');
   feedRootEl.hidden = true;
 });
