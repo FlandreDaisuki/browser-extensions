@@ -1,16 +1,31 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'rolldown';
 import { replacePlugin } from 'rolldown/plugins';
 import metablock from 'rollup-plugin-userscript-metablock';
 
-const DIRNAME = path.dirname(fileURLToPath(import.meta.url));
 const DISTRIBUTION_BASE_URL = 'https://flandredaisuki.github.io/browser-extensions';
+const STYLE_URL = 'https://raw.githubusercontent.com/FlandreDaisuki/stylus-usercss/refs/heads/master/FaceBullshit/face-bullshit.user.css';
+const response = await fetch(STYLE_URL, { signal: AbortSignal.timeout(15000) });
+if (!response.ok) { throw new Error(`Cannot load FaceBullshit (HTTP ${response.status}).`); }
+const style = await response.text();
+if (!/^@name\s+FaceBullshit\s*$/mu.test(style) || !style.includes('@-moz-document')) {
+  throw new Error(`Invalid FaceBullshit stylesheet from ${STYLE_URL}`);
+}
+
+// Keep the update URL and identity of the existing GitHub Pages installation.
+const faceBullshit = style
+  .replace(/^@namespace .+$/mu, '@namespace      https://github.com/FlandreDaisuki')
+  .replace(/^@author .+$/mu, '@author         FlandreDaisuki')
+  .replace(/^@updateURL .+$/mu, `@updateURL      ${DISTRIBUTION_BASE_URL}/face-bullshit.user.css`);
 
 export default defineConfig([{
   input: './index.js',
   plugins: [
+    {
+      name: 'face-bullshit',
+      buildStart() {
+        this.emitFile({ fileName: 'face-bullshit.user.css', source: faceBullshit, type: 'asset' });
+      },
+    },
     metablock({
       order: [
         'name',
@@ -40,9 +55,7 @@ export default defineConfig([{
   input: './index.js',
   plugins: [
     replacePlugin({
-      '$getResourceText(\'faceBullshit\')': JSON.stringify(
-        fs.readFileSync(path.join(DIRNAME, 'FaceBullshit.user.css'), 'utf8'),
-      ),
+      '$getResourceText(\'faceBullshit\')': JSON.stringify(faceBullshit),
     }, {
       delimiters: ['', ''],
       preventAssignment: true,

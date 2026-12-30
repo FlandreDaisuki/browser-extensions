@@ -7,7 +7,7 @@ const { winkblue } = Winkblue;
 
 /*
 推薦與以下樣式一起使用，效果更佳
-https://github.com/FlandreDaisuki/browser-extensions/tree/main/userscripts/F%CE%BCckFacebook/FaceBullshit.user.css
+https://github.com/FlandreDaisuki/stylus-usercss/tree/master/FaceBullshit
 */
 
 const faceBullshitStylesheetText = $getResourceText('faceBullshit');
@@ -174,19 +174,11 @@ winkblue.on('[aria-labelledby], [aria-label]', (labelEl) => {
 
 /* Feature 2: 刪掉未追蹤粉專與未加入社團的推薦貼文 */
 
-winkblue.on('[aria-posinset] h4 [role="button"]', (recommendationActionEl) => {
-  const feedRootEl = recommendationActionEl.closest(FEED_ROOT_SELECTOR);
-  if (!feedRootEl) { return; }
-
-  /* eslint-disable-next-line no-console */
-  console.count('🖕📘 NO_RECOMMENDATIONS');
-  feedRootEl.hidden = true;
-});
-
 const recommendationActions = new Set(['追蹤', '关注', '關注', '加入', 'Follow', 'Join']);
 
-winkblue.on('h3 [role="button"]', (recommendationActionEl) => {
+winkblue.on('h3 [role="button"], [aria-posinset] h4 [role="button"]', (recommendationActionEl) => {
   if (!recommendationActions.has(recommendationActionEl.textContent.trim())) { return; }
+  if (recommendationActionEl.closest('[role="dialog"]')) { return; }
 
   const feedRootEl = recommendationActionEl.closest(FEED_ROOT_SELECTOR);
   if (!feedRootEl || feedRootEl.hidden) { return; }

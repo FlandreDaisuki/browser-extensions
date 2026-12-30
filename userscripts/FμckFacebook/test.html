@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>Fμck Facebook filter test</title>
+<!-- Run pnpm build. Then open this file in Firefox. -->
+<div role="dialog">
+  <div aria-posinset="1" id="group"><h3><span role="button">加入</span></h3></div>
+  <div aria-posinset="2" id="page"><h4><span>·</span><span><span role="button">追蹤</span></span></h4></div>
+</div>
+<div aria-posinset="3" id="verified"><h4><span role="button" aria-haspopup="dialog">已驗證帳號</span></h4></div>
+<div aria-posinset="4" id="join" data-hide><h3><span role="button">Join</span></h3></div>
+<div aria-posinset="5" id="follow" data-hide data-css><h4><span>·</span><span><span role="button">追蹤</span></span></h4></div>
+<div aria-posinset="6" id="sponsored" data-hide><span aria-label="贊助"></span></div>
+<div role="complementary">
+  <div id="sidebar-ad" data-visualcompletion="ignore-late-mutation" data-css>
+    <div data-visualcompletion="ignore-dynamic"><a><img alt="" data-imgperflogname="feeclImage"></a></div>
+  </div>
+  <div id="sidebar-link" data-visualcompletion="ignore-late-mutation">
+    <div data-visualcompletion="ignore-dynamic"><a><img alt=""></a></div>
+  </div>
+</div>
+<output>Test did not run.</output>
+<script>
+  const Winkblue = { winkblue: {
+    on(selector, callback) { document.querySelectorAll(selector).forEach(callback); },
+  } };
+</script>
+<script src="dist/FμckFacebook.ios.user.js"></script>
+<script>
+  const failures = [];
+  for (const item of document.querySelectorAll('[aria-posinset], [role="complementary"] > div')) {
+    if (item.hidden !== item.hasAttribute('data-hide')) { failures.push(item.id + ' JS'); }
+    item.hidden = false;
+    const hiddenByStyle = getComputedStyle(item).display === 'none';
+    if (hiddenByStyle !== item.hasAttribute('data-css')) { failures.push(item.id + ' CSS'); }
+  }
+  document.querySelector('output').textContent = failures.length ? 'FAIL ' + failures.join(', ') : 'PASS';
+</script>
+</html>

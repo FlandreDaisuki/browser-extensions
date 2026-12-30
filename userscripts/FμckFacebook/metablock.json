@@ -9,7 +9,7 @@
   "require": [
     "https://unpkg.com/winkblue@0.1.1/dist/winkblue.umd.js"
   ],
-  "version": "1.8.1",
+  "version": "1.8.2",
   "grant": [
     "GM_getValue",
     "GM.getValue",

@@ -42,7 +42,7 @@ jobs:
           install -m 0644 userscripts/ExAdvancedSearchMemo/dist/ExAdvancedSearchMemo.user.js .pages/ex-advanced-search-memo.user.js
           install -m 0644 'userscripts/FμckFacebook/dist/FμckFacebook.user.js' .pages/fuck-facebook.user.js
           install -m 0644 'userscripts/FμckFacebook/dist/FμckFacebook.ios.user.js' .pages/fuck-facebook-ios.user.js
-          install -m 0644 'userscripts/FμckFacebook/FaceBullshit.user.css' .pages/face-bullshit.user.css
+          install -m 0644 'userscripts/FμckFacebook/dist/face-bullshit.user.css' .pages/face-bullshit.user.css
           install -m 0644 userscripts/UnlockHathPerks/dist/UnlockHathPerks.user.js .pages/unlock-hath-perks.user.js
           touch .pages/.nojekyll
 
