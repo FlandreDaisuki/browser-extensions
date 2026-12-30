@@ -7,9 +7,9 @@
     "https://*.facebook.com/*"
   ],
   "require": [
-    "https://unpkg.com/winkblue@0.1.1/dist/winkblue.umd.js"
+    "https://unpkg.com/winkblue@0.2.0/dist/winkblue.umd.js"
   ],
-  "version": "1.8.2",
+  "version": "1.8.3",
   "grant": [
     "GM_getValue",
     "GM.getValue",
